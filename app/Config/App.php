@@ -190,7 +190,12 @@ class App extends BaseConfig
      *
      * @var array<string, string>
      */
-    public array $proxyIPs = [];
+    public array $proxyIPs = [
+        // The Vercel PHP runtime forwards HTTPS requests through its local
+        // Node-to-PHP proxy and supplies X-Forwarded-Proto on loopback.
+        '127.0.0.1' => 'X-Forwarded-For',
+        '::1'        => 'X-Forwarded-For',
+    ];
 
     /**
      * --------------------------------------------------------------------------
