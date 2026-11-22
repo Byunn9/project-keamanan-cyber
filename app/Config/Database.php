@@ -200,5 +200,10 @@ class Database extends Config
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
+
+        $databaseUrl = trim((string) env('DATABASE_URL'));
+        if ($databaseUrl !== '') {
+            $this->default['DSN'] = $databaseUrl;
+        }
     }
 }

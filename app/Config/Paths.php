@@ -18,6 +18,17 @@ namespace Config;
  */
 class Paths
 {
+    public function __construct()
+    {
+        // Vercel's function filesystem is read-only except for /tmp.
+        if (getenv('VERCEL') === '1') {
+            $this->writableDirectory = sys_get_temp_dir() . '/ci4-writable';
+            if (!is_dir($this->writableDirectory)) {
+                mkdir($this->writableDirectory, 0775, true);
+            }
+        }
+    }
+
     /**
      * ---------------------------------------------------------------
      * SYSTEM FOLDER NAME

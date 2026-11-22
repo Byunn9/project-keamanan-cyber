@@ -40,24 +40,5 @@ $routes->get('admin/slot', 'Admin::slot');
 $routes->post('admin/slot/simpan', 'Admin::slotSimpan');
 $routes->post('admin/slot/hapus/(:num)', 'Admin::slotHapus/$1');
 
-// Rute otomatis untuk membaca foto dari aplikasi Native maupun CI4
-$routes->get('assets/bukti/(:any)', function($filename) {
-    // 1. Cek dulu folder CI4 sendiri
-    $pathCI4 = FCPATH . 'assets/bukti/' . $filename;
-    if (file_exists($pathCI4)) {
-        header("Content-Type: " . mime_content_type($pathCI4));
-        readfile($pathCI4);
-        exit;
-    }
-
-    // 2. Mundur satu folder
-    $pathNative = ROOTPATH . '../toko_kue/assets/bukti/' . $filename;
-    
-    if (file_exists($pathNative)) {
-        header("Content-Type: " . mime_content_type($pathNative));
-        readfile($pathNative);
-        exit;
-    }
-
-    throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
-});
+// Bukti pembayaran hanya dapat dilihat admin; objek disimpan di bucket privat.
+$routes->get('assets/bukti/(:segment)', 'Admin::lihatBukti/$1');

@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\NeonStorage;
+
 class Pesanan extends BaseController
 {
     public function prosesCekPesan($id = null)
@@ -128,7 +130,7 @@ class Pesanan extends BaseController
 
                 if ($this->isSafeImageUpload($fileBukti)) {
                     $nama_file_baru = $this->newImageName($fileBukti);
-                    if (!$fileBukti->move(ROOTPATH . 'public/assets/bukti/', $nama_file_baru)) {
+                    if (!NeonStorage::storeUpload($fileBukti, 'NEON_BUCKET_RECEIPTS', ROOTPATH . 'public/assets/bukti/', $nama_file_baru)) {
                         session()->setFlashdata('error', 'Bukti pembayaran gagal disimpan. Silakan coba kembali.');
                         return redirect()->back();
                     }

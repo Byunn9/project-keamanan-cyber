@@ -37,7 +37,7 @@
             <div class="wrapper-produk">
                 <!-- Sisi Kiri: Foto Produk -->
                 <div class="foto-produk">
-                    <img src="<?= esc(base_url('assets/images/' . $data_kue['foto']), 'attr'); ?>" alt="<?= esc($data_kue['nama_kue'], 'attr'); ?>">
+                    <img src="<?= esc(\App\Libraries\NeonStorage::productImageUrl($data_kue['foto']), 'attr'); ?>" alt="<?= esc($data_kue['nama_kue'], 'attr'); ?>">
                 </div>
                 
                 <!-- Sisi Kanan: Keterangan Produk -->

@@ -83,7 +83,7 @@
                 <?php if (count($katalog) > 0): ?>
                     <?php foreach ($katalog as $kue): ?>
                         <div class="card-kue">
-                            <img src="<?= esc(base_url('assets/images/' . $kue['foto']), 'attr'); ?>" alt="<?= esc($kue['nama_kue'], 'attr'); ?>">
+                            <img src="<?= esc(\App\Libraries\NeonStorage::productImageUrl($kue['foto']), 'attr'); ?>" alt="<?= esc($kue['nama_kue'], 'attr'); ?>">
                             
                             <h4><?= esc($kue['nama_kue']); ?></h4>
                             
@@ -113,6 +113,7 @@
                 <span>WA: 0856-9475-4753</span>
                 <span>IG: @mamoppyossycake</span>
             </div>
+            <p>⚠️Proyek demonstrasi mahasiswa. Bukan situs resmi atau afiliasi toko</p>
         </div>
 
     </body>

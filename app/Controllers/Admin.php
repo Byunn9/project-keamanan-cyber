@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\NeonStorage;
 use App\Models\SlotModel;
 use App\Models\PesananModel;
 use App\Models\KatalogModel;
@@ -118,7 +119,7 @@ class Admin extends BaseController
         }
 
         $namaFotoBaru = $this->newImageName($fileFoto);
-        if (!$fileFoto->move(FCPATH . 'assets/images/', $namaFotoBaru)) {
+        if (!NeonStorage::storeUpload($fileFoto, 'NEON_BUCKET_CATALOG', FCPATH . 'assets/images/', $namaFotoBaru)) {
             session()->setFlashdata('error', 'Foto produk gagal disimpan. Silakan coba kembali.');
             return redirect()->back()->withInput();
         }
@@ -180,14 +181,14 @@ class Admin extends BaseController
             }
 
             $namaFotoBaru = $this->newImageName($fileFoto);
-            if (!$fileFoto->move(FCPATH . 'assets/images/', $namaFotoBaru)) {
+            if (!NeonStorage::storeUpload($fileFoto, 'NEON_BUCKET_CATALOG', FCPATH . 'assets/images/', $namaFotoBaru)) {
                 session()->setFlashdata('error', 'Foto produk gagal disimpan. Silakan coba kembali.');
                 return redirect()->back()->withInput();
             }
 
             // Hapus berkas fisik foto lama jika ada di server
-            if (!empty($dataLama['foto']) && file_exists(FCPATH . 'assets/images/' . $dataLama['foto'])) {
-                unlink(FCPATH . 'assets/images/' . $dataLama['foto']);
+            if (!empty($dataLama['foto'])) {
+                NeonStorage::delete('NEON_BUCKET_CATALOG', $dataLama['foto'], FCPATH . 'assets/images/' . basename($dataLama['foto']));
             }
 
             $dataUpdate['foto'] = $namaFotoBaru;
@@ -211,8 +212,8 @@ class Admin extends BaseController
         $dataKue = $this->katalogModel->find($id);
 
         if ($dataKue) {
-            if (!empty($dataKue['foto']) && file_exists(FCPATH . 'assets/images/' . $dataKue['foto'])) {
-                unlink(FCPATH . 'assets/images/' . $dataKue['foto']);
+            if (!empty($dataKue['foto'])) {
+                NeonStorage::delete('NEON_BUCKET_CATALOG', $dataKue['foto'], FCPATH . 'assets/images/' . basename($dataKue['foto']));
             }
             $this->katalogModel->delete($id);
             session()->setFlashdata('pesan', 'Menu kue berhasil dihapus!');
@@ -235,6 +236,40 @@ class Admin extends BaseController
         ];
 
         return view('admin/pesanan', $data);
+    }
+
+    /** Show a payment receipt only to an authenticated administrator. */
+    public function lihatBukti(string $filename)
+    {
+        if (!session()->get('username') || session()->get('role') !== 'admin') {
+            return redirect()->to(base_url('login'));
+        }
+
+        $filename = basename($filename);
+        if (!preg_match('/\A[a-f0-9]{32}\.(?:jpg|png|webp)\z/i', $filename)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $privateUrl = NeonStorage::privateDownloadUrl($filename);
+        if ($privateUrl !== null) {
+            return redirect()->to($privateUrl);
+        }
+
+        $localPath = ROOTPATH . 'public/assets/bukti/' . $filename;
+        if (!is_file($localPath)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        $mime = mime_content_type($localPath);
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', $mime)
+            ->setHeader('Content-Disposition', 'inline; filename="' . $filename . '"')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setBody(file_get_contents($localPath));
     }
 
     /**

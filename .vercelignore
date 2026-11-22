@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+writable/
+tests/
+phpunit.xml
+phpunit.dist.xml

@@ -181,8 +181,8 @@
                         <?php foreach ($katalog as $row): ?>
                             <tr>
                                 <td>
-                                    <?php if (!empty($row['foto']) && file_exists(FCPATH . "assets/images/" . $row['foto'])): ?>
-                                        <img src="<?= esc(base_url('assets/images/' . $row['foto']), 'attr'); ?>" width="70" height="50" style="object-fit:cover; border-radius:4px;">
+                                    <?php if (!empty($row['foto'])): ?>
+                                        <img src="<?= esc(\App\Libraries\NeonStorage::productImageUrl($row['foto']), 'attr'); ?>" width="70" height="50" style="object-fit:cover; border-radius:4px;">
                                     <?php else: ?>
                                         <span style="font-size: 0.8em; color:#7f8c8d;">No Image</span>
                                     <?php endif; ?>

@@ -12,6 +12,7 @@ use CodeIgniter\Filters\InvalidChars;
 use CodeIgniter\Filters\PageCache;
 use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
+use App\Filters\NoIndex;
 
 class Filters extends BaseFilters
 {
@@ -34,6 +35,7 @@ class Filters extends BaseFilters
         'forcehttps'    => ForceHTTPS::class,
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
+        'noindex'       => NoIndex::class,
     ];
 
     /**
@@ -77,6 +79,7 @@ class Filters extends BaseFilters
         ],
         'after' => [
             // 'honeypot',
+            'noindex',
             'secureheaders',
         ],
     ];
