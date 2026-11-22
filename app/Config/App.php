@@ -13,6 +13,9 @@ class App extends BaseConfig
         $baseUrl = trim((string) env('APP_BASE_URL'));
         if ($baseUrl !== '') {
             $this->baseURL = rtrim($baseUrl, '/') . '/';
+            // Production hosts route clean paths through their PHP entry point.
+            // Including index.php in generated links can make POST routes 404.
+            $this->indexPage = '';
         }
     }
 
