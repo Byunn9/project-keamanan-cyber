@@ -114,14 +114,19 @@ class Auth extends BaseController
                 'alamat' => 'permit_empty|max_length[500]',
             ];
 
+            $passwordHasStrongMix = preg_match('/[a-z]/', $password) === 1
+                && preg_match('/[A-Z]/', $password) === 1
+                && preg_match('/[0-9]/', $password) === 1
+                && preg_match('/[^A-Za-z0-9]/', $password) === 1;
+
             if (! $this->validateData([
                 'username' => $username,
                 'password' => $password,
                 'nama_lengkap' => $nama_lengkap,
                 'no_hp' => $no_hp,
                 'alamat' => $alamat,
-            ], $rules)) {
-                session()->setFlashdata('error', 'Data registrasi tidak valid. Periksa kembali isian dan gunakan kata sandi minimal 8 karakter.');
+            ], $rules) || ! $passwordHasStrongMix) {
+                session()->setFlashdata('error', 'Data registrasi tidak valid. Kata sandi harus minimal 8 karakter dan memuat huruf besar, huruf kecil, angka, serta simbol.');
                 return redirect()->back()->withInput();
             }
 
