@@ -31,10 +31,12 @@
     </head>
     <body>
 
-        <!-- Alert Notifikasi menggunakan Flashdata CI4 -->
-        <?php if (session()->getFlashdata('pesan')) : ?>
-            <script>alert(<?= json_encode((string) session()->getFlashdata('pesan'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-        <?php endif; ?>
+        <?php
+            echo view('partials/flash_notice', [
+                'message' => session()->getFlashdata('pesan'),
+                'type' => 'success',
+            ]);
+        ?>
 
         <div class="sidebar" id="mySidebar">
             <h3>Admin</h3>

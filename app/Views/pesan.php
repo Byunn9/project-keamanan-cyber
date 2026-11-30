@@ -30,9 +30,12 @@
             <div class="nama-kue-pilihan">Kue yang dipesan: <?= esc($data_kue['nama_kue']); ?></div>
             <hr style="border: 0; border-top: 1px solid #ffe3e8; margin-bottom: 20px;">
 
-            <?php if (session()->getFlashdata('error')): ?>
-                <script>alert(<?= json_encode((string) session()->getFlashdata('error'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-            <?php endif; ?>
+            <?php
+                echo view('partials/flash_notice', [
+                    'message' => session()->getFlashdata('error'),
+                    'type' => 'error',
+                ]);
+            ?>
 
             <div class="banner-ambil">
                 PERHATIAN: Pengambilan produk dilakukan secara mandiri langsung di toko. Kami tidak menyediakan layanan pengantaran.

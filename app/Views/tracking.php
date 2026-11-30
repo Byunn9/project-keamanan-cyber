@@ -50,16 +50,14 @@
     </head>
     <body>
 
-        <!-- Flashdata Flash Notifikasi -->
-        <?php if (session()->getFlashdata('success')): ?>
-            <script>alert(<?= json_encode((string) session()->getFlashdata('success'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-        <?php endif; ?>
-        <?php if (session()->getFlashdata('success_nota')): ?>
-            <script>alert(<?= json_encode((string) session()->getFlashdata('success_nota'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-        <?php endif; ?>
-        <?php if (session()->getFlashdata('error')): ?>
-            <script>alert(<?= json_encode((string) session()->getFlashdata('error'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-        <?php endif; ?>
+        <?php
+            $trackingError = session()->getFlashdata('error');
+            $trackingSuccess = session()->getFlashdata('success') ?: session()->getFlashdata('success_nota');
+            echo view('partials/flash_notice', [
+                'message' => $trackingError ?: $trackingSuccess,
+                'type' => $trackingError ? 'error' : 'success',
+            ]);
+        ?>
 
         <!-- MODAL POPUP QRIS BESAR -->
         <div id="myModalQris" class="modal-qris">

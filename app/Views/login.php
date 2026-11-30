@@ -20,13 +20,14 @@
         <div class="box-auth">
             <h2>Login Pengguna</h2>
             
-            <?php if (session()->getFlashdata('error')): ?>
-                <script>alert(<?= json_encode((string) session()->getFlashdata('error'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-            <?php endif; ?>
-            
-            <?php if (session()->getFlashdata('success')): ?>
-                <script>alert(<?= json_encode((string) session()->getFlashdata('success'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-            <?php endif; ?>
+            <?php
+                $loginError = session()->getFlashdata('error');
+                $loginSuccess = session()->getFlashdata('success');
+                echo view('partials/flash_notice', [
+                    'message' => $loginError ?: $loginSuccess,
+                    'type' => $loginError ? 'error' : 'success',
+                ]);
+            ?>
 
             <form method="POST" action="<?= base_url('login'); ?>">
                 <?= csrf_field(); ?>

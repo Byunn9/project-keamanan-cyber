@@ -27,13 +27,14 @@
     </head>
     <body>
 
-        <!-- Notifikasi Menggunakan Flashdata -->
-        <?php if (session()->getFlashdata('pesan')) : ?>
-            <script>alert(<?= json_encode((string) session()->getFlashdata('pesan'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-        <?php endif; ?>
-        <?php if (session()->getFlashdata('error')) : ?>
-            <script>alert(<?= json_encode((string) session()->getFlashdata('error'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);</script>
-        <?php endif; ?>
+        <?php
+            $slotError = session()->getFlashdata('error');
+            $slotSuccess = session()->getFlashdata('pesan');
+            echo view('partials/flash_notice', [
+                'message' => $slotError ?: $slotSuccess,
+                'type' => $slotError ? 'error' : 'success',
+            ]);
+        ?>
 
         <div class="sidebar" id="mySidebar">
             <h3>Admin</h3>
