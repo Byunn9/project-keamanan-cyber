@@ -15,6 +15,11 @@ class NoIndex implements FilterInterface
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
-        return $response->setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        return $response
+            ->setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')
+            ->setHeader(
+                'Permissions-Policy',
+                'accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()'
+            );
     }
 }
