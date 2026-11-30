@@ -3,7 +3,7 @@
     <head>
         <title>Mam Oppy Ossy Cake and Dessert Box</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #fff5f7; color: #3a3032; }
             
             /* Navbar Header Style */

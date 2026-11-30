@@ -17,6 +17,9 @@ class App extends BaseConfig
             // Including index.php in generated links can make POST routes 404.
             $this->indexPage = '';
         }
+
+        // Enforce CSP in the hosted production app; keep local XAMPP simple.
+        $this->CSPEnabled = defined('ENVIRONMENT') && ENVIRONMENT === 'production';
     }
 
     /**

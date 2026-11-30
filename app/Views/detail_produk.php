@@ -3,7 +3,7 @@
     <head>
         <title>Detail <?= esc($data_kue['nama_kue']); ?> - Mam Oppy Ossy Cake</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #fff5f7; color: #3a3032; }
             .container-detail { max-width: 1000px; margin: 40px auto; background: #ffffff; padding: 30px; border-radius: 12px; border: 1px solid #ffe3e8; box-shadow: 0 4px 12px rgba(255, 141, 161, 0.12); box-sizing: border-box; }
             

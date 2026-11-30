@@ -2,7 +2,7 @@
 <html>
     <head>
         <title>Login - Mam Oppy Ossy</title>
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; background-color: #fff5f7; display: flex; justify-content: center; align-items: center; height: 100vh; } 
             .box-auth { background: #ffffff; padding: 30px; border: 1px solid #ffe3e8; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 4px 15px rgba(255, 141, 161, 0.12); box-sizing: border-box; } 
             .box-auth h2 { text-align: center; margin-top: 0; margin-bottom: 20px; color: #3a3032; font-size: 1.5em; } 
@@ -44,7 +44,7 @@
                 <label>Password:</label>
                 <div class="password-field">
                     <input id="loginPassword" type="password" name="password" autocomplete="current-password" placeholder="Masukkan password" required>
-                    <button class="password-toggle" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false" onclick="togglePasswordVisibility('loginPassword', this)">
+                    <button class="password-toggle" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false" data-password-toggle="loginPassword">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M3 3 21 21"/></svg>
                     </button>
                 </div>
@@ -53,15 +53,17 @@
             </form>
             <p>Belum punya akun? <a href="<?= base_url('register'); ?>">Daftar di sini</a></p>
         </div>
-        <script>
-            function togglePasswordVisibility(inputId, button) {
-                const input = document.getElementById(inputId);
+        <script {csp-script-nonce}>
+            document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                const input = document.getElementById(button.dataset.passwordToggle);
                 const shouldShow = input.type === 'password';
                 input.type = shouldShow ? 'text' : 'password';
                 button.classList.toggle('is-visible', shouldShow);
                 button.setAttribute('aria-pressed', String(shouldShow));
                 button.setAttribute('aria-label', shouldShow ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-            }
+                });
+            });
         </script>
     </body>
 </html>

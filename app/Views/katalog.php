@@ -3,7 +3,7 @@
     <head>
         <title><?= esc($judul_halaman); ?> - Mam Oppy Ossy Cake</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
+        <style {csp-style-nonce}>
             html, body { height: 100%; margin: 0; padding: 0; }
             body { 
                 font-family: Arial, sans-serif; 

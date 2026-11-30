@@ -3,7 +3,7 @@
     $noticeType = ($type ?? 'success') === 'error' ? 'error' : 'success';
 ?>
 <?php if ($noticeMessage !== '') : ?>
-    <style>
+    <style {csp-style-nonce}>
         .flash-notice-backdrop { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: rgba(35, 25, 28, .48); backdrop-filter: blur(3px); animation: flashNoticeFade .18s ease-out; }
         .flash-notice-card { position: relative; width: min(100%, 420px); box-sizing: border-box; padding: 30px 28px 24px; border-radius: 18px; background: #fff; box-shadow: 0 22px 70px rgba(30, 15, 20, .28); text-align: center; animation: flashNoticePop .22s ease-out; }
         .flash-notice-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 15px; border-radius: 50%; font-size: 28px; font-weight: 700; }
@@ -18,23 +18,25 @@
         @keyframes flashNoticePop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
         @media (prefers-reduced-motion: reduce) { .flash-notice-backdrop, .flash-notice-card { animation: none; } }
     </style>
-    <div class="flash-notice-backdrop" id="flashNoticeBackdrop" role="presentation" onclick="closeFlashNotice(event)">
+    <div class="flash-notice-backdrop" id="flashNoticeBackdrop" role="presentation">
         <section class="flash-notice-card <?= esc($noticeType, 'attr'); ?>" role="dialog" aria-modal="true" aria-labelledby="flashNoticeTitle" aria-describedby="flashNoticeMessage">
-            <button class="flash-notice-dismiss" type="button" aria-label="Tutup notifikasi" onclick="closeFlashNotice()">&times;</button>
+            <button class="flash-notice-dismiss" type="button" aria-label="Tutup notifikasi" data-close-flash>&times;</button>
             <div class="flash-notice-icon" aria-hidden="true"><?= $noticeType === 'error' ? '!' : '&#10003;'; ?></div>
             <h2 id="flashNoticeTitle"><?= $noticeType === 'error' ? 'Periksa kembali' : 'Berhasil'; ?></h2>
             <p id="flashNoticeMessage"><?= esc($noticeMessage); ?></p>
-            <button class="flash-notice-close" type="button" onclick="closeFlashNotice()">Mengerti</button>
+            <button class="flash-notice-close" type="button" data-close-flash>Mengerti</button>
         </section>
     </div>
-    <script>
-        function closeFlashNotice(event) {
-            const backdrop = document.getElementById('flashNoticeBackdrop');
-            if (event && event.target !== backdrop) return;
-            if (backdrop) backdrop.remove();
-        }
+    <script {csp-script-nonce}>
+        const flashBackdrop = document.getElementById('flashNoticeBackdrop');
+        flashBackdrop?.addEventListener('click', function (event) {
+            if (event.target === flashBackdrop) flashBackdrop.remove();
+        });
+        document.querySelectorAll('[data-close-flash]').forEach(function (button) {
+            button.addEventListener('click', function () { flashBackdrop?.remove(); });
+        });
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') closeFlashNotice();
+            if (event.key === 'Escape') flashBackdrop?.remove();
         });
         document.querySelector('.flash-notice-close')?.focus();
     </script>

@@ -2,7 +2,7 @@
 <html>
     <head>
         <title>Pengaturan Kuota Produksi - Admin</title>
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; background-color: #fcf6f7; display: flex; overflow-x: hidden; } 
             .sidebar { width: 250px; background: #3a3032; color: white; min-height: 100vh; padding: 20px; box-sizing: border-box; transition: all 0.3s ease; position: relative; } 
             .sidebar h3 { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #544648; padding-bottom: 10px; color: #ffccd5; white-space: nowrap; overflow: hidden; } 
@@ -47,7 +47,7 @@
 
         <div class="content">
             <div class="header-title-box">
-                <button class="btn-toggle" onclick="toggleSidebar()">☰</button>
+                <button class="btn-toggle" data-toggle-sidebar>☰</button>
                 <h2>Pembatasan Kuota Produksi Harian</h2>
             </div>
 
@@ -95,7 +95,7 @@
                                 <td><span style="color: #e67e22; font-weight: bold;"><?= (int) $row['kuota_maksimal']; ?> Kue kustom</span></td>
                                 <td>
                                     <a href="<?= esc(base_url('admin/slot?edit=' . (int) $row['id_slot']), 'attr'); ?>" class="btn-edit">Edit</a>
-                                    <form method="POST" action="<?= esc(base_url('admin/slot/hapus/' . (int) $row['id_slot']), 'attr'); ?>" style="display:inline;" onsubmit="return confirm('Apakah saya yakin ingin menghapus aturan kuota pada tanggal ini?')"><?= csrf_field(); ?><button type="submit" class="btn-delete">Hapus</button></form>
+                                    <form method="POST" action="<?= esc(base_url('admin/slot/hapus/' . (int) $row['id_slot']), 'attr'); ?>" style="display:inline;" data-confirm-message="Apakah saya yakin ingin menghapus aturan kuota pada tanggal ini?"><?= csrf_field(); ?><button type="submit" class="btn-delete">Hapus</button></form>
                                 </td>
                             </tr>
                         <?php 
@@ -107,11 +107,15 @@
             </table>
         </div>
 
-        <script>
-            function toggleSidebar() {
-                const sidebar = document.getElementById('mySidebar');
-                sidebar.classList.toggle('tutup');
-            }
+        <script {csp-script-nonce}>
+            document.querySelector('[data-toggle-sidebar]')?.addEventListener('click', function () {
+                document.getElementById('mySidebar').classList.toggle('tutup');
+            });
+            document.querySelectorAll('[data-confirm-message]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!window.confirm(form.dataset.confirmMessage)) event.preventDefault();
+                });
+            });
         </script>
     </body>
 </html>

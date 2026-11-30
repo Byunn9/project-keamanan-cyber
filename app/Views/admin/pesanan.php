@@ -2,7 +2,7 @@
 <html>
     <head>
         <title>Kelola Pesanan Masuk - Admin</title>
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; background-color: #fcf6f7; display: flex; overflow-x: hidden; } 
             .sidebar { width: 250px; background: #3a3032; color: white; min-height: 100vh; padding: 20px; box-sizing: border-box; transition: all 0.3s ease; position: relative; } 
             .sidebar h3 { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #544648; padding-bottom: 10px; color: #ffccd5; white-space: nowrap; overflow: hidden; } 
@@ -49,7 +49,7 @@
 
         <div class="content">
             <div class="header-title-box">
-                <button class="btn-toggle" onclick="toggleSidebar()">☰</button>
+                <button class="btn-toggle" data-toggle-sidebar>☰</button>
                 <h2>Daftar Pesanan Kue Masuk</h2>
             </div>
 
@@ -116,9 +116,9 @@
                                     <?php } elseif ($row['status_pesanan'] == 'Menunggu Pembayaran') { ?>
                                         <span style="color:#e67e22; font-size:0.85em;">Menunggu Pembayaran</span>
                                     <?php } elseif ($row['status_pesanan'] == 'Diproses') { ?>
-                                        <form method="POST" action="<?= base_url('admin/pesanan/status'); ?>" style="display:inline;" onsubmit="return confirm('Kue sudah selesai dibuat dan siap diambil?')"><?= csrf_field(); ?><input type="hidden" name="id_pesanan" value="<?= esc($row['id_pesanan']); ?>"><input type="hidden" name="status_baru" value="Siap Diambil"><button type="submit" class="btn-aksi" style="background:#2c3e50;">Set Siap Diambil</button></form>
+                                        <form method="POST" action="<?= base_url('admin/pesanan/status'); ?>" style="display:inline;" data-confirm-message="Kue sudah selesai dibuat dan siap diambil?"><?= csrf_field(); ?><input type="hidden" name="id_pesanan" value="<?= esc($row['id_pesanan']); ?>"><input type="hidden" name="status_baru" value="Siap Diambil"><button type="submit" class="btn-aksi" style="background:#2c3e50;">Set Siap Diambil</button></form>
                                     <?php } elseif ($row['status_pesanan'] == 'Siap Diambil') { ?>
-                                        <form method="POST" action="<?= base_url('admin/pesanan/status'); ?>" style="display:inline;" onsubmit="return confirm('Pelanggan sudah mengambil kue ke toko?')"><?= csrf_field(); ?><input type="hidden" name="id_pesanan" value="<?= esc($row['id_pesanan']); ?>"><input type="hidden" name="status_baru" value="Selesai"><button type="submit" class="btn-aksi" style="background:#2ecc71;">Tandai Diambil / Selesai</button></form>
+                                        <form method="POST" action="<?= base_url('admin/pesanan/status'); ?>" style="display:inline;" data-confirm-message="Pelanggan sudah mengambil kue ke toko?"><?= csrf_field(); ?><input type="hidden" name="id_pesanan" value="<?= esc($row['id_pesanan']); ?>"><input type="hidden" name="status_baru" value="Selesai"><button type="submit" class="btn-aksi" style="background:#2ecc71;">Tandai Diambil / Selesai</button></form>
                                     <?php } else { ?>
                                         <span style="color:#7f8c8d; font-style:italic;">Transaksi Selesai</span>
                                     <?php } ?>
@@ -132,11 +132,15 @@
             </table>
         </div>
 
-        <script>
-            function toggleSidebar() {
-                const sidebar = document.getElementById('mySidebar');
-                sidebar.classList.toggle('tutup');
-            }
+        <script {csp-script-nonce}>
+            document.querySelector('[data-toggle-sidebar]')?.addEventListener('click', function () {
+                document.getElementById('mySidebar').classList.toggle('tutup');
+            });
+            document.querySelectorAll('[data-confirm-message]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!window.confirm(form.dataset.confirmMessage)) event.preventDefault();
+                });
+            });
         </script>
     </body>
 </html>

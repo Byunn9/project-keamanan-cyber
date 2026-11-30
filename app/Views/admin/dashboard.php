@@ -3,7 +3,7 @@
     <head>
         <title>Dashboard Admin - Mam Oppy Ossy</title>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; background-color: #fcf6f7; display: flex; overflow-x: hidden; } 
             .sidebar { width: 250px; background: #3a3032; color: white; min-height: 100vh; padding: 20px; box-sizing: border-box; transition: all 0.3s ease; position: relative; } 
             .sidebar h3 { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #544648; padding-bottom: 10px; color: #ffccd5; transition: 0.2s; white-space: nowrap; overflow: hidden; } 
@@ -59,7 +59,7 @@
         <div class="content">
             <div class="header-content">
                 <div class="header-title-box">
-                    <button class="btn-toggle" onclick="toggleSidebar()">☰</button>
+                    <button class="btn-toggle" data-toggle-sidebar>☰</button>
                     <div>
                         <h2>Ringkasan Toko Kue</h2>
                         <p>Selamat bekerja kembali, <b><?= session()->get('nama_lengkap'); ?></b></p>
@@ -67,7 +67,7 @@
                 </div>
                 
                 <form method="GET" action="">
-                    <select name="filter" class="filter-dropdown" onchange="this.form.submit()">
+                    <select name="filter" class="filter-dropdown" data-submit-on-change>
                         <option value="semua" <?= ($filter == 'semua') ? 'selected' : ''; ?>>Semua Waktu</option>
                         <option value="hari_ini" <?= ($filter == 'hari_ini') ? 'selected' : ''; ?>>Hari Ini</option>
                         <option value="1_minggu" <?= ($filter == '1_minggu') ? 'selected' : ''; ?>>1 Minggu Terakhir</option>
@@ -160,10 +160,13 @@
             </div>
         </div>
 
-        <script>
-            function toggleSidebar() {
+        <script {csp-script-nonce}>
+            document.querySelector('[data-toggle-sidebar]')?.addEventListener('click', function () {
                 document.getElementById('mySidebar').classList.toggle('tutup');
-            }
+            });
+            document.querySelector('[data-submit-on-change]')?.addEventListener('change', function (event) {
+                event.currentTarget.form?.requestSubmit();
+            });
 
             // Render Diagram Batang
             const ctxBatang = document.getElementById('chartBatang').getContext('2d');

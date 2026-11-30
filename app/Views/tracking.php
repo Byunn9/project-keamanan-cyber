@@ -3,7 +3,7 @@
     <head>
         <title>Lacak Pesanan - Mam Oppy Ossy</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 20px; background-color: #fff5f7; color: #3a3032; } 
             .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 25px; background: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); box-sizing: border-box; } 
             .brand-container { display: flex; align-items: center; gap: 15px; } 
@@ -32,7 +32,7 @@
             .modal-content img { width: 100%; max-height: 300px; object-fit: contain; }
             .btn-tutup-modal { background: #e74c3c; color: white; border: none; padding: 8px 20px; border-radius: 20px; margin-top: 15px; cursor: pointer; font-weight: bold; }
         </style>
-        <script>
+        <script {csp-script-nonce}>
             function kendaliMetodeBayar(id_pesanan, elemen) {
                 var areaUpload = document.getElementById('area_upload_' + id_pesanan);
                 var btnQris = document.getElementById('btn_qris_' + id_pesanan);
@@ -44,8 +44,24 @@
                     btnQris.style.display = 'none';
                 }
             }
-            function bukaQRIS() { document.getElementById('myModalQris').style.display = 'flex'; }
-            function tutupQRIS() { document.getElementById('myModalQris').style.display = 'none'; }
+            document.querySelectorAll('[data-payment-method]').forEach(function (select) {
+                select.addEventListener('change', function () {
+                    var orderId = select.dataset.paymentMethod;
+                    var showQris = select.value === 'QRIS';
+                    document.getElementById('area_upload_' + orderId).style.display = showQris ? 'block' : 'none';
+                    document.getElementById('btn_qris_' + orderId).style.display = showQris ? 'block' : 'none';
+                });
+            });
+            document.querySelectorAll('[data-open-qris]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById('myModalQris').style.display = 'flex';
+                });
+            });
+            document.querySelectorAll('[data-close-qris]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    document.getElementById('myModalQris').style.display = 'none';
+                });
+            });
         </script>
     </head>
     <body>
@@ -65,7 +81,7 @@
                 <h4 style="margin-top: 0; color: #1e375a;">Scan QRIS Resmi Toko</h4>
                 <img src="<?= base_url('assets/images/contoh_qris.png'); ?>" alt="QRIS Toko Besar">
                 <p style="font-size: 0.85em; color: #7f8c8d; margin: 10px 0;">Silakan pindai kode di atas melalui aplikasi e-wallet Anda, lalu lampirkan bukti fotonya di tabel.</p>
-                <button class="btn-tutup-modal" onclick="tutupQRIS()">Tutup Gambar</button>
+                <button class="btn-tutup-modal" data-close-qris>Tutup Gambar</button>
             </div>
         </div>
 
@@ -132,12 +148,12 @@
                                             <?= csrf_field(); ?>
                                             <input type="hidden" name="id_pesanan" value="<?= (int) $row['id_pesanan']; ?>">
                                             <label style="font-weight:bold; font-size:0.85em;">Metode:</label>
-                                            <select name="metode_bayar" onchange="kendaliMetodeBayar(<?= (int) $row['id_pesanan']; ?>, this)" required>
+                                            <select name="metode_bayar" data-payment-method="<?= (int) $row['id_pesanan']; ?>" required>
                                                 <option value="Tunai">Tunai (Bayar di Toko)</option>
                                                 <option value="QRIS">Transfer QRIS</option>
                                             </select>
                                             
-                                            <button type="button" id="btn_qris_<?= (int) $row['id_pesanan']; ?>" class="btn-lihat-qris" style="display:none;" onclick="bukaQRIS()">👁 Lihat QRIS Toko</button>
+                                            <button type="button" id="btn_qris_<?= (int) $row['id_pesanan']; ?>" class="btn-lihat-qris" style="display:none;" data-open-qris>👁 Lihat QRIS Toko</button>
 
                                             <div id="area_upload_<?= (int) $row['id_pesanan']; ?>" style="display:none; margin-top:5px;">
                                                 <label style="font-weight:bold; font-size:0.85em; color:#c44d61;">Upload Bukti Foto:</label>

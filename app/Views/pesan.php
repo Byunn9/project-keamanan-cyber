@@ -3,7 +3,7 @@
     <head>
         <title>Formulir Pemesanan - Mam Oppy Ossy</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #fff5f7; color: #3a3032; }
             .box-pesan { background: #ffffff; padding: 25px; border: 1px solid #ffe3e8; border-radius: 12px; max-width: 550px; margin: 30px auto; box-shadow: 0 4px 12px rgba(255, 141, 161, 0.12); box-sizing: border-box; }
             

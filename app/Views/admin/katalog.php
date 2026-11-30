@@ -2,7 +2,7 @@
 <html>
     <head>
         <title>Kelola Katalog - Admin</title>
-        <style>
+        <style {csp-style-nonce}>
             body { font-family: Arial, sans-serif; margin: 0; background-color: #fcf6f7; display: flex; overflow-x: hidden; } 
             .sidebar { width: 250px; background: #3a3032; color: white; min-height: 100vh; padding: 20px; box-sizing: border-box; transition: all 0.3s ease; position: relative; } 
             .sidebar h3 { text-align: center; margin-bottom: 30px; border-bottom: 1px solid #544648; padding-bottom: 10px; color: #ffccd5; white-space: nowrap; overflow: hidden; } 
@@ -48,25 +48,27 @@
             $noticeType = $noticeError ? 'error' : 'success';
         ?>
         <?php if ($noticeText) : ?>
-            <div class="notice-backdrop" id="catalogNotice" role="presentation" onclick="closeCatalogNotice(event)">
+            <div class="notice-backdrop" id="catalogNotice" role="presentation">
                 <section class="notice-card <?= esc($noticeType); ?>" role="dialog" aria-modal="true" aria-labelledby="catalogNoticeTitle" aria-describedby="catalogNoticeText">
                     <div class="notice-content">
-                        <button class="notice-dismiss" type="button" aria-label="Tutup notifikasi" onclick="closeCatalogNotice()">&times;</button>
+                        <button class="notice-dismiss" type="button" aria-label="Tutup notifikasi" data-close-catalog-notice>&times;</button>
                         <div class="notice-icon" aria-hidden="true"><?= $noticeError ? '!' : '&#10003;'; ?></div>
                         <h3 id="catalogNoticeTitle"><?= $noticeError ? 'Periksa kembali' : 'Berhasil'; ?></h3>
                         <p id="catalogNoticeText"><?= esc($noticeText); ?></p>
-                        <button class="notice-close" type="button" onclick="closeCatalogNotice()">Mengerti</button>
+                        <button class="notice-close" type="button" data-close-catalog-notice>Mengerti</button>
                     </div>
                 </section>
             </div>
-            <script>
-                function closeCatalogNotice(event) {
-                    if (event && event.target !== document.getElementById('catalogNotice')) return;
-                    const notice = document.getElementById('catalogNotice');
-                    if (notice) notice.remove();
-                }
+            <script {csp-script-nonce}>
+                const catalogNotice = document.getElementById('catalogNotice');
+                catalogNotice?.addEventListener('click', function (event) {
+                    if (event.target === catalogNotice) catalogNotice.remove();
+                });
+                document.querySelectorAll('[data-close-catalog-notice]').forEach(function (button) {
+                    button.addEventListener('click', function () { catalogNotice?.remove(); });
+                });
                 document.addEventListener('keydown', function (event) {
-                    if (event.key === 'Escape') closeCatalogNotice();
+                    if (event.key === 'Escape') catalogNotice?.remove();
                 });
                 document.querySelector('.notice-close').focus();
             </script>
@@ -83,7 +85,7 @@
 
         <div class="content">
             <div class="header-title-box">
-                <button class="btn-toggle" onclick="toggleSidebar()">☰</button>
+                <button class="btn-toggle" data-toggle-sidebar>☰</button>
                 <h2>Manajemen Katalog Produk Kue</h2>
             </div>
 
@@ -201,7 +203,7 @@
                                 </td>
                                 <td>
                                     <a href="<?= esc(base_url('admin/katalog?edit=' . (int) $row['id_kue']), 'attr'); ?>" class="btn-edit">Edit</a>
-                                    <form method="POST" action="<?= esc(base_url('admin/katalog/hapus/' . (int) $row['id_kue']), 'attr'); ?>" style="display:inline;" onsubmit="return confirm('Apakah saya yakin ingin menghapus produk ini secara permanen?')"><?= csrf_field(); ?><button type="submit" class="btn-delete">Hapus</button></form>
+                                    <form method="POST" action="<?= esc(base_url('admin/katalog/hapus/' . (int) $row['id_kue']), 'attr'); ?>" style="display:inline;" data-confirm-message="Apakah saya yakin ingin menghapus produk ini secara permanen?"><?= csrf_field(); ?><button type="submit" class="btn-delete">Hapus</button></form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -212,10 +214,15 @@
             </table>
         </div>
 
-        <script>
-            function toggleSidebar() {
+        <script {csp-script-nonce}>
+            document.querySelector('[data-toggle-sidebar]')?.addEventListener('click', function () {
                 document.getElementById('mySidebar').classList.toggle('tutup');
-            }
+            });
+            document.querySelectorAll('[data-confirm-message]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!window.confirm(form.dataset.confirmMessage)) event.preventDefault();
+                });
+            });
         </script>
     </body>
 </html>
