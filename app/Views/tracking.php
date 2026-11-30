@@ -33,34 +33,104 @@
             .btn-tutup-modal { background: #e74c3c; color: white; border: none; padding: 8px 20px; border-radius: 20px; margin-top: 15px; cursor: pointer; font-weight: bold; }
         </style>
         <script {csp-script-nonce}>
-            function kendaliMetodeBayar(id_pesanan, elemen) {
-                var areaUpload = document.getElementById('area_upload_' + id_pesanan);
-                var btnQris = document.getElementById('btn_qris_' + id_pesanan);
-                if (elemen.value === 'QRIS') {
-                    areaUpload.style.display = 'block';
-                    btnQris.style.display = 'block';
-                } else {
-                    areaUpload.style.display = 'none';
-                    btnQris.style.display = 'none';
-                }
-            }
-            document.querySelectorAll('[data-payment-method]').forEach(function (select) {
-                select.addEventListener('change', function () {
+            document.addEventListener('DOMContentLoaded', function () {
+                var maxUploadBytes = 5 * 1024 * 1024;
+                var allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+                function updatePaymentFields(select) {
                     var orderId = select.dataset.paymentMethod;
                     var showQris = select.value === 'QRIS';
-                    document.getElementById('area_upload_' + orderId).style.display = showQris ? 'block' : 'none';
-                    document.getElementById('btn_qris_' + orderId).style.display = showQris ? 'block' : 'none';
+                    var uploadArea = document.getElementById('area_upload_' + orderId);
+                    var qrisButton = document.getElementById('btn_qris_' + orderId);
+                    var fileInput = document.getElementById('file_bukti_' + orderId);
+                    var uploadError = document.getElementById('upload_error_' + orderId);
+
+                    if (!uploadArea || !qrisButton || !fileInput) {
+                        return;
+                    }
+
+                    uploadArea.style.display = showQris ? 'block' : 'none';
+                    qrisButton.style.display = showQris ? 'block' : 'none';
+                    fileInput.required = showQris;
+
+                    if (!showQris) {
+                        fileInput.value = '';
+                        if (uploadError) {
+                            uploadError.textContent = '';
+                        }
+                    }
+                }
+
+                document.querySelectorAll('[data-payment-method]').forEach(function (select) {
+                    select.addEventListener('change', function () {
+                        updatePaymentFields(select);
+                    });
+
+                    // Also reveal QRIS controls if the browser restores the previous selection.
+                    updatePaymentFields(select);
                 });
-            });
-            document.querySelectorAll('[data-open-qris]').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    document.getElementById('myModalQris').style.display = 'flex';
+
+                document.querySelectorAll('[data-payment-file]').forEach(function (fileInput) {
+                    fileInput.addEventListener('change', function () {
+                        var orderId = fileInput.dataset.paymentFile;
+                        var uploadError = document.getElementById('upload_error_' + orderId);
+                        var selectedFile = fileInput.files && fileInput.files[0];
+
+                        if (selectedFile && !allowedImageTypes.includes(selectedFile.type)) {
+                            fileInput.value = '';
+                            if (uploadError) {
+                                uploadError.textContent = 'Format file tidak didukung. Pilih gambar JPG, PNG, atau WebP.';
+                            }
+                            return;
+                        }
+
+                        if (selectedFile && selectedFile.size > maxUploadBytes) {
+                            fileInput.value = '';
+                            if (uploadError) {
+                                uploadError.textContent = 'Ukuran file melebihi 5 MB. Pilih foto yang lebih kecil.';
+                            }
+                            return;
+                        }
+
+                        if (uploadError) {
+                            uploadError.textContent = '';
+                        }
+                    });
                 });
-            });
-            document.querySelectorAll('[data-close-qris]').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    document.getElementById('myModalQris').style.display = 'none';
+
+                var qrisModal = document.getElementById('myModalQris');
+                var qrisImage = document.getElementById('qrisBarcodeImage');
+                var qrisUnavailable = document.getElementById('qrisBarcodeUnavailable');
+                if (qrisImage && qrisUnavailable) {
+                    qrisImage.addEventListener('error', function () {
+                        qrisImage.style.display = 'none';
+                        qrisUnavailable.style.display = 'block';
+                    });
+                }
+
+                document.querySelectorAll('[data-open-qris]').forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        if (qrisModal) {
+                            qrisModal.style.display = 'flex';
+                        }
+                    });
                 });
+
+                document.querySelectorAll('[data-close-qris]').forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        if (qrisModal) {
+                            qrisModal.style.display = 'none';
+                        }
+                    });
+                });
+
+                if (qrisModal) {
+                    qrisModal.addEventListener('click', function (event) {
+                        if (event.target === qrisModal) {
+                            qrisModal.style.display = 'none';
+                        }
+                    });
+                }
             });
         </script>
     </head>
@@ -78,9 +148,10 @@
         <!-- MODAL POPUP QRIS BESAR -->
         <div id="myModalQris" class="modal-qris">
             <div class="modal-content">
-                <h4 style="margin-top: 0; color: #1e375a;">Scan QRIS Resmi Toko</h4>
-                <img src="<?= base_url('assets/images/contoh_qris.png'); ?>" alt="QRIS Toko Besar">
-                <p style="font-size: 0.85em; color: #7f8c8d; margin: 10px 0;">Silakan pindai kode di atas melalui aplikasi e-wallet Anda, lalu lampirkan bukti fotonya di tabel.</p>
+                <h4 style="margin-top: 0; color: #1e375a;">Scan QRIS Simulasi Toko</h4>
+                <img id="qrisBarcodeImage" src="<?= base_url('assets/images/contoh_qris.png'); ?>" alt="Barcode QRIS penjual">
+                <p id="qrisBarcodeUnavailable" role="status" style="display:none; color:#b42318;">Barcode QRIS sedang tidak tersedia. Silakan pilih metode pembayaran lain atau hubungi admin.</p>
+                <p style="font-size: 0.85em; color: #7f8c8d; margin: 10px 0;">Pindai barcode QRIS penjual melalui aplikasi pembayaran, lalu unggah foto bukti pembayaran pada formulir pesanan.</p>
                 <button class="btn-tutup-modal" data-close-qris>Tutup Gambar</button>
             </div>
         </div>
@@ -155,10 +226,11 @@
                                             
                                             <button type="button" id="btn_qris_<?= (int) $row['id_pesanan']; ?>" class="btn-lihat-qris" style="display:none;" data-open-qris>👁 Lihat QRIS Toko</button>
 
-                                            <div id="area_upload_<?= (int) $row['id_pesanan']; ?>" style="display:none; margin-top:5px;">
-                                                <label style="font-weight:bold; font-size:0.85em; color:#c44d61;">Upload Bukti Foto:</label>
-                                                <input type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/webp">
-                                                <small>Format JPG, PNG, atau WebP; ukuran maksimal 5 MB.</small>
+                                            <div id="area_upload_<?= (int) $row['id_pesanan']; ?>" style="display:none; margin-top:8px;">
+                                                <label for="file_bukti_<?= (int) $row['id_pesanan']; ?>" style="font-weight:bold; font-size:0.85em; color:#c44d61;">Foto Bukti Pembayaran:</label>
+                                                <input id="file_bukti_<?= (int) $row['id_pesanan']; ?>" data-payment-file="<?= (int) $row['id_pesanan']; ?>" type="file" name="bukti_transfer" accept="image/jpeg,image/png,image/webp">
+                                                <small>Format JPG, PNG, atau WebP. Ukuran maksimal 5 MB; file yang lebih besar akan ditolak.</small>
+                                                <small id="upload_error_<?= (int) $row['id_pesanan']; ?>" role="alert" aria-live="polite" style="display:block; color:#b42318; font-weight:bold;"></small>
                                             </div>
                                             <button type="submit" class="btn-kirim-bukti">Konfirmasi Bayar</button>
                                         </form>
